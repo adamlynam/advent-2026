@@ -10,6 +10,7 @@ def unique_letters(line: str) -> list[str]:
     return unique
 
 def evaluate_prefix(prefix: str, line: str) -> bool:
+    # print (f"checking: {prefix}")
     for x in range(len(prefix)):
         if line[x] != "?" and line[x] != prefix[x]:
             return False
@@ -28,14 +29,15 @@ def required_instructions(line: str) -> int:
     valid_prefixes = ["r","o","y","g","b","v"]
     
     for x in range(1, len(line) + 1):
-        print (f"{x} length instructions being checked for {len(valid_prefixes)} prefixes")
+        # print (f"{x} length instructions being checked for {len(valid_prefixes)} prefixes")
         new_prefixes = []
         for pattern in valid_prefixes:
             if evaluate_pattern(pattern, line):
                 return len(pattern)
             elif evaluate_prefix(pattern, line):
                 for next in ["r","o","y","g","b","v"]:
-                    new_prefixes.append(pattern + next)
+                    if line[x] == "?" or line[x] == next:
+                        new_prefixes.append(pattern + next)
         valid_prefixes = new_prefixes
 
     return -1
