@@ -25,22 +25,41 @@ def evaluate_pattern(pattern: str, line: str) -> bool:
 
     return True
 
-def required_instructions(line: str) -> int:
-    valid_prefixes = ["r","o","y","g","b","v"]
-    
-    for x in range(1, len(line) + 1):
-        # print (f"{x} length instructions being checked for {len(valid_prefixes)} prefixes")
-        new_prefixes = []
-        for pattern in valid_prefixes:
-            if evaluate_pattern(pattern, line):
-                return len(pattern)
-            elif evaluate_prefix(pattern, line):
-                for next in ["r","o","y","g","b","v"]:
-                    if line[x] == "?" or line[x] == next:
-                        new_prefixes.append(pattern + next)
-        valid_prefixes = new_prefixes
+def fix_pattern(pattern: str, line: str):
+    for x in range(len(line)):
+        pattern_index = (x % len(pattern))
+        if line[x] != "?" and line[x] != pattern[pattern_index]:
+            if pattern[pattern_index] != "?":
+                return pattern
+            else:
+                return pattern[:pattern_index] + line[x] + pattern[pattern_index + 1:]
 
-    return -1
+    return pattern
+
+def required_instructions(line: str) -> int:
+    shortest_pattern = line
+
+    for i in range(len(line) - 1, 0, -1):
+        proposed_pattern = line[:i]
+        print (i)
+        # print ("proposed", proposed_pattern)
+
+        if evaluate_pattern(proposed_pattern, line):
+            shortest_pattern = proposed_pattern
+            print ("found new shortest", i)
+        else:
+            fixed_pattern = fix_pattern(proposed_pattern, line)
+            while (proposed_pattern != fixed_pattern):
+                # print ("fixed", fixed_pattern)
+                proposed_pattern = fixed_pattern
+                if evaluate_pattern(proposed_pattern, line):
+                    print ("found new shortest", i)
+                    shortest_pattern = proposed_pattern
+                fixed_pattern = fix_pattern(proposed_pattern, line)
+
+        # print ("short", shortest_pattern)
+
+    return len(shortest_pattern)
 
 def part1(lines: list[str]) -> int:
     instructions = 0

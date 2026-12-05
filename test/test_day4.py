@@ -60,4 +60,4 @@ def test_part2_example_rrovbrgogryybvro():
 def test_part2_real_input():
     f = open("input/day4.txt", "r")
     lines = list(map(lambda line: line.replace("\n", ""), f.readlines()))
-    assert part2(lines) == 999
+    assert part2(lines) == 1655
