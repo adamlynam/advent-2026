@@ -45,18 +45,42 @@ def part1(lines: list[str]) -> int:
     return lights.popitem()[0]
 
 
-def distance_to_from(to_light_id: int, from_light_id: int, lights: dict[int, set[int]], seen: list[int]) -> int:
-    # print ("visiting", from_light_id)
+def distance_to_from(to_light_id: int, from_light_id: int, lights: dict[int, set[int]]) -> int:
+    to_visit: list[(int, int)] = [(from_light_id, 0)]
+    visited = set([from_light_id])
 
-    if from_light_id == to_light_id:
-        return len(seen)
+    while (len(to_visit) > 0):
+        (visiting_id,length) = to_visit.pop(0)
+        if visiting_id == to_light_id:
+            return length
+        
+        to_visit.extend([(id, length  + 1) for id in lights[visiting_id] if id not in visited])
+        visited = visited.union([id for id in lights[visiting_id] if id not in visited])
+        # print ("left to visit", to_visit)
+        
+    return -1
 
-    see_next = [connection for connection in lights[from_light_id] if connection not in seen]
 
-    if len(see_next) <= 0:
-        return 9999
+def triangulate(known_points: list[(int, int, int)], target_light_id: int, lights: dict[int, set[int]]) -> list[(int, int)]:
+    # find distance to fixed points
+    distances = []
+    for known_point in known_points:
+        distances.append((known_point[0], known_point[1], known_point[2], distance_to_from(known_point[0], target_light_id, lights)))
 
-    return min(map(lambda next_id: distance_to_from(to_light_id, next_id, lights, [*seen, from_light_id]), see_next))
+    coordinates: list[(int, int)] = list()
+
+    for x in range(300):
+        for y in range(300):
+            intersection = True
+            for distance in distances:
+                if abs(distance[1] - x) + abs(distance[2] - y) != distance[3]:
+                    intersection = False
+                    break
+
+            if intersection:
+                coordinates.append((x, y))
+
+    return coordinates
 
 
 def part2(
@@ -71,18 +95,23 @@ def part2(
     ) -> tuple[int, int]:
     lights = parse_lights(lines)
 
-    # find distance to fixed points
-    distance_to_1 = distance_to_from(1, target_light_id, lights, [])
-    distance_to_2 = distance_to_from(2, target_light_id, lights, [])
-    distance_to_3 = distance_to_from(3, target_light_id, lights, [])
-    print ("distance_1", distance_to_1)
-    print ("distance_2", distance_to_2)
-    print ("distance_3", distance_to_3)
+    known_points = [
+        (1, light_id_1_x, light_id_1_y),
+        (2, light_id_2_x, light_id_2_y),
+        (3, light_id_3_x, light_id_3_y)
+    ]
+    all_points = set(lights.keys())
+    unknown_points = all_points.difference(set([known_point[0] for known_point in known_points]))
+
+    while (len(unknown_points) > 0):
+        print (unknown_points)
+        for unknown_point in unknown_points:
+            print ("triangulating", unknown_point)
+            possible_locations = triangulate(known_points, unknown_point, lights)
+            if len(possible_locations) == 1:
+                print ("pinpointed", unknown_point)
+                known_points.append((unknown_point, possible_locations[0][0], possible_locations[0][1]))
+        unknown_points = all_points.difference(set([known_point[0] for known_point in known_points]))
 
     # treat distances as radiuses in circles and triangulate points
-    for x in range(3000):
-        for y in range(3000):
-            if abs(light_id_1_x - x) + abs(light_id_1_y - y) == distance_to_1 and abs(light_id_2_x - x) + abs(light_id_2_y - y) == distance_to_2 and abs(light_id_3_x - x) + abs(light_id_3_y - y) == distance_to_3:
-                return (x,y)
-
-    return (0,0)
+    return triangulate(known_points, target_light_id, lights)[0]
