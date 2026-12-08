@@ -9,6 +9,10 @@ SHOVEL is between F and C
 F is at 9960,13817
 D is between E and B"""
 
+example2: str = """A is at 0,0
+A is between SHOVEL and X
+SHOVEL is 10,10 from X"""
+
 
 def test_part1_example():
     lines = example1.split("\n")
@@ -20,6 +24,9 @@ def test_part1_real_input():
     lines = list(map(lambda line: line.replace("\n", ""), f.readlines()))
     assert part1(lines) == (13254, 10308)
 
+def test_part2_example():
+    lines = example2.split("\n")
+    assert part2(lines) == (123,123)
 
 def test_part2_real_input():
     f = open("input/day7.txt", "r")
